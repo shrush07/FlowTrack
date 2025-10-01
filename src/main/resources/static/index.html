@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Workflow Automation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+<!--        <h1>⚡ Workflow Automation</h1>-->
+        <h1>FlowTrack</h1>
+        <h4>Workflow Tracking System</h4>
+    </header>
+
+    <main class="content">
+        <!-- Left: Create Workflow -->
+        <section class="form-section">
+            <h2>Create Workflow</h2>
+            <form id="workflowForm">
+                <label for="workflowName"></label><input type="text" id="workflowName" placeholder="Enter workflow name" required>
+                <button type="submit" class="primary-btn">Create</button>
+
+            </form>
+            <button id="resetBtn" class="secondary-btn">Reset IDs</button>
+
+            <!--            <button id="triggerAll" class="secondary-btn">🚀 Trigger All</button>-->
+        </section>
+
+        <!-- Right: Workflow Table -->
+        <section class="list-section">
+            <h2>All Workflows</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Workflow Name</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="workflowList"></tbody>
+            </table>
+        </section>
+    </main>
+</div>
+
+<script>
+    const form = document.getElementById('workflowForm');
+    const list = document.getElementById('workflowList');
+    const triggerAllBtn = document.getElementById('triggerAll');
+
+    async function loadWorkflows() {
+        const response = await fetch('/workflows');
+        const workflows = await response.json();
+        list.innerHTML = '';
+
+        workflows.forEach(wf => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${wf.id}</td>
+                <td>${wf.workflowName}</td>
+                <td><span class="status ${wf.status.toLowerCase()}">${wf.status}</span></td>
+                <td>
+                    ${
+                        wf.status === "COMPLETED"
+                        ? `<button class="delete-btn small-btn" onclick="deleteWorkflow(${wf.id})">❌</button>`
+                        : `<button class="trigger-btn small-btn" onclick="triggerWorkflow(${wf.id})">🚀</button>`
+                    }
+                </td>
+            `;
+            list.appendChild(row);
+        });
+    }
+
+    form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('workflowName').value;
+
+    await fetch('/workflows', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflowName: name, status: 'PENDING', steps: [] })
+    });
+
+    form.reset();
+    loadWorkflows();
+});
+
+
+    async function triggerWorkflow(id) {
+        await fetch(`/workflows/${id}/trigger`, { method: 'PUT' });
+        loadWorkflows();
+    }
+
+    async function deleteWorkflow(id) {
+    if (confirm("Delete this workflow?")) {
+        await fetch(`/workflows/${Number(id)}`, { method: 'DELETE' });
+        loadWorkflows();
+    }
+}
+
+    triggerAllBtn.addEventListener('click', async () => {
+        const response = await fetch('/workflows');
+        const workflows = await response.json();
+        for (const wf of workflows) {
+            if (wf.status !== "COMPLETED") {
+                await fetch(`/workflows/${wf.id}/trigger`, { method: 'PUT' });
+            }
+        }
+        loadWorkflows();
+    });
+
+    loadWorkflows();
+
+    form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('workflowName').value;
+    const button = form.querySelector('button');
+
+    button.disabled = true;
+
+    try {
+        await fetch('/workflows', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ workflowName: name, status: 'PENDING', steps: [] })
+        });
+        form.reset();
+        loadWorkflows();
+    } catch (err) {
+        alert('Failed to create workflow');
+        console.error(err);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+    const resetBtn = document.getElementById('resetBtn');
+
+resetBtn.addEventListener('click', async () => {
+    if (confirm("This will delete all workflows and reset IDs to 1. Continue?")) {
+        await fetch('/workflows/reset', { method: 'DELETE' });
+        loadWorkflows();
+        alert("Workflow table reset successfully!");
+    }
+});
+
+</script>
+</body>
+</html>

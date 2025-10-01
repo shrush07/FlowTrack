@@ -1,0 +1,116 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f6f9;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+header h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h4 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Flex layout: 30% - 70% */
+.content {
+    display: flex;
+    gap: 10px;
+}
+
+.form-section {
+    flex: 30%;
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.list-section {
+    flex: 70%;
+}
+
+/* Form */
+form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+form input {
+    flex: 1;
+    padding: 8px;
+}
+
+.primary-btn, .secondary-btn {
+    padding: 8px 14px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+}
+
+.primary-btn { background: #007bff; color: white; }
+.secondary-btn { background: #6c757d; color: white; }
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Example: custom widths */
+th:nth-child(1), td:nth-child(1) {
+  width: 5%; /* ID */
+}
+
+th:nth-child(2), td:nth-child(2) {
+  width: 20%; /* Name */
+}
+
+th:nth-child(3), td:nth-child(3) {
+  width: 10%; /* Status */
+}
+
+th:nth-child(4), td:nth-child(4) {
+  width: 10%; /* Actions (buttons) */
+}
+
+th {
+    background: #f0f0f0;
+}
+
+.status.pending { color: orange; }
+.status.in_progress { color: blue; }
+.status.completed { color: green; }
+
+/* Small Buttons */
+.small-btn {
+    padding: 4px 8px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.trigger-btn { background: #28a745; color: white; }
+.delete-btn { background: #dc3545; color: white; }
